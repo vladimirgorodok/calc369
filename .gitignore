@@ -1,0 +1,17 @@
+# Android / Gradle
+.gradle/
+local.properties
+android-app/.gradle/
+android-app/app/build/
+android-app/build/
+android-app/app/release/
+
+# Signing (never commit)
+*.jks
+*.keystore
+android-app/keystore.properties
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
