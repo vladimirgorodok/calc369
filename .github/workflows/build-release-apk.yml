@@ -33,23 +33,34 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Decode keystore
+      - name: Prepare keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "::error::KEYSTORE_BASE64 secret is not set"
-            exit 1
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "Using keystore from repository secrets"
+            echo "$KEYSTORE_BASE64" | base64 -d > app/calc369-release.jks
+            STORE_PASS="$KEYSTORE_PASSWORD"
+            ALIAS_NAME="$KEY_ALIAS"
+            KEY_PASS="$KEY_PASSWORD"
+          else
+            echo "No secrets configured — generating a CI keystore for this build"
+            keytool -genkeypair -v -keystore app/calc369-release.jks \
+              -alias calc369 -storepass calc369 -keypass calc369 \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Calc369, OU=Calc369, O=Calc369, L=Moscow, C=RU" >/dev/null
+            STORE_PASS="calc369"
+            ALIAS_NAME="calc369"
+            KEY_PASS="calc369"
           fi
-          echo "$KEYSTORE_BASE64" | base64 -d > app/calc369-release.jks
           cat > keystore.properties <<EOF
           storeFile=app/calc369-release.jks
-          storePassword=$KEYSTORE_PASSWORD
-          keyAlias=$KEY_ALIAS
-          keyPassword=$KEY_PASSWORD
+          storePassword=$STORE_PASS
+          keyAlias=$ALIAS_NAME
+          keyPassword=$KEY_PASS
           EOF
 
       - name: Build release APK
@@ -60,6 +71,13 @@ jobs:
         with:
           name: Calc369-release-signed-apk
           path: android-app/app/build/outputs/apk/release/*.apk
+
+      - name: Upload keystore (only when generated in CI)
+        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: Calc369-keystore-ci
+          path: android-app/app/calc369-release.jks
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
