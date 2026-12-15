@@ -34,6 +34,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Prepare keystore
+        id: keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
@@ -55,6 +56,7 @@ jobs:
             STORE_PASS="calc369"
             ALIAS_NAME="calc369"
             KEY_PASS="calc369"
+            echo "generated=true" >> $GITHUB_OUTPUT
           fi
           cat > keystore.properties <<EOF
           storeFile=app/calc369-release.jks
@@ -73,7 +75,7 @@ jobs:
           path: android-app/app/build/outputs/apk/release/*.apk
 
       - name: Upload keystore (only when generated in CI)
-        if: ${{ secrets.KEYSTORE_BASE64 == '' }}
+        if: steps.keystore.outputs.generated == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: Calc369-keystore-ci
