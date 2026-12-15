@@ -59,7 +59,7 @@ jobs:
             echo "generated=true" >> $GITHUB_OUTPUT
           fi
           cat > keystore.properties <<EOF
-          storeFile=app/calc369-release.jks
+          storeFile=calc369-release.jks
           storePassword=$STORE_PASS
           keyAlias=$ALIAS_NAME
           keyPassword=$KEY_PASS
