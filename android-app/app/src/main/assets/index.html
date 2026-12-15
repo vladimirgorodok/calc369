@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1a1035" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <title>Calc369 — Калькулятор кода</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f0b1f;
+      --bg2:#17112b;
+      --card:#1c1536cc;
+      --card-solid:#1d1638;
+      --line:#ffffff14;
+      --text:#f5f2ff;
+      --muted:#b9b2d6;
+      --accent:#8b7cf6;
+      --accent2:#5ee6c5;
+      --accent3:#f6c76e;
+      --glow:0 10px 40px rgba(139,124,246,.25);
+      --radius:22px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;min-height:100%}
+    body{
+      font-family:'Manrope',system-ui,-apple-system,sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(900px 500px at 10% -10%, #5b46d655, transparent 60%),
+        radial-gradient(700px 500px at 100% 10%, #2dd4bf33, transparent 60%),
+        radial-gradient(600px 400px at 50% 120%, #f6c76e22, transparent 60%),
+        linear-gradient(180deg, #120d24 0%, var(--bg) 100%);
+      min-height:100vh;
+      overflow-x:hidden;
+    }
+    .wrap{max-width:980px;margin:0 auto;padding:28px 18px 48px;position:relative}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .logo{
+      width:52px;height:52px;border-radius:16px;
+      background:linear-gradient(135deg,#7c6cf4 0%,#5ee6c5 100%);
+      display:grid;place-items:center;
+      box-shadow:0 8px 24px rgba(124,108,244,.35);
+      flex:0 0 auto;position:relative;overflow:hidden;
+    }
+    .logo svg{width:34px;height:34px;display:block}
+    .brand h1{margin:0;font-size:28px;line-height:1;letter-spacing:.02em;font-weight:800}
+    .brand h1 span{background:linear-gradient(135deg,#c4b8ff,#7debd2);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .brand p{margin:5px 0 0;color:var(--muted);font-size:13px}
+    .badge{
+      padding:10px 14px;border:1px solid var(--line);border-radius:999px;
+      color:#d9d3f3;font-size:12px;background:#ffffff08;backdrop-filter:blur(10px);
+      white-space:nowrap;
+    }
+    .hero{margin:10px 0 26px}
+    .hero h2{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+    .hero h2 .grad{background:linear-gradient(135deg,#a99cff 0%,#6ee7cf 55%,#f7d58a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p{margin:0;color:var(--muted);max-width:700px;font-size:16px;line-height:1.7}
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:20px}
+    @media (max-width:860px){.grid{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.badge{align-self:flex-start}}
+    .card{
+      background:linear-gradient(180deg, #221a42cc, #181234cc);
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      box-shadow:var(--glow);
+      backdrop-filter:blur(14px);
+    }
+    .card .inner{padding:22px}
+    .section-title{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+    .section-title .dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px #5ee6c522}
+    .section-title h3{margin:0;font-size:14px;text-transform:uppercase;letter-spacing:.16em;color:#d7d0f2;font-weight:700}
+    .label{display:block;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600}
+    .input-wrap{position:relative}
+    textarea{
+      width:100%;min-height:132px;resize:vertical;
+      background:#0f0a22;border:1px solid #ffffff1a;color:var(--text);
+      border-radius:18px;padding:16px 16px;font:inherit;font-size:16px;line-height:1.6;
+      outline:none;transition:.2s ease;
+    }
+    textarea::placeholder{color:#8f87ad}
+    textarea:focus{border-color:#8b7cf6;box-shadow:0 0 0 4px #8b7cf622}
+    .controls{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:end}
+    .field{flex:1 1 180px}
+    select{
+      width:100%;appearance:none;
+      background:#0f0a22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23b9b2d6' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center;
+      border:1px solid #ffffff1a;color:var(--text);border-radius:14px;
+      padding:14px 42px 14px 14px;font:inherit;font-size:15px;outline:none;
+    }
+    select:focus{border-color:#8b7cf6;box-shadow:0 0 0 4px #8b7cf622}
+    .actions{display:flex;gap:10px;flex:0 0 auto}
+    .btn{
+      border:0;border-radius:14px;padding:14px 20px;font:inherit;font-weight:700;font-size:15px;
+      cursor:pointer;transition:.18s ease;display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#7c6cf4,#6a8df8);color:white;box-shadow:0 8px 22px rgba(124,108,244,.35);
+    }
+    .btn-primary:hover{transform:translateY(-1px);filter:brightness(1.05)}
+    .btn-ghost{background:#ffffff0d;color:#e7e2fb;border:1px solid #ffffff14}
+    .btn-ghost:hover{background:#ffffff14}
+    .hint{margin-top:14px;color:#9d95be;font-size:13px;line-height:1.6}
+    /* result */
+    .result{margin-top:20px;display:none}
+    .result.show{display:block;animation:fade .25s ease}
+    @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+    .result-hero{
+      display:flex;gap:18px;align-items:stretch;flex-wrap:wrap;
+      padding:20px;border-radius:20px;
+      background:linear-gradient(135deg,#2a2060aa,#163a46aa);
+      border:1px solid #ffffff14;margin-bottom:16px;
+    }
+    .big-digit{
+      width:110px;min-width:110px;min-height:110px;border-radius:24px;
+      background:linear-gradient(180deg,#f9de8a,#f0b86a);
+      color:#2a1d00;display:flex;flex-direction:column;align-items:center;justify-content:center;
+      box-shadow:0 10px 30px rgba(246,199,110,.28);
+    }
+    .big-digit .num{font-size:52px;line-height:1;font-weight:800}
+    .big-digit .cap{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:800;margin-top:6px;opacity:.75}
+    .result-main{flex:1;min-width:220px}
+    .result-main .kicker{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:#b7efdF;font-weight:700;margin-bottom:6px}
+    .result-main .total-line{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+    .result-main .total{font-size:34px;font-weight:800;color:#fff}
+    .result-main .arrow{color:#8fe6cf;font-size:22px}
+    .result-main .reduced{font-size:34px;font-weight:800;color:#f7d58a}
+    .result-main .sub{margin-top:10px;color:var(--muted);font-size:14px;line-height:1.7}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+    @media (max-width:640px){.stats{grid-template-columns:1fr}.big-digit{width:96px;min-width:96px;min-height:96px}}
+    .stat{background:#0f0a24a8;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+    .stat .k{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#a89fc9;font-weight:700;margin-bottom:8px}
+    .stat .v{font-size:20px;font-weight:800;color:#efeaff;word-break:break-word}
+    .stat .v.small{font-size:15px;font-weight:600;color:#dcd5f5;line-height:1.6}
+    .detail{
+      background:#0f0a24a8;border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;
+    }
+    .detail-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+    .detail-head .t{font-size:11px;text-transform:uppercase;letter-spacing:.14em;color:#a89fc9;font-weight:700}
+    .copy{
+      background:#ffffff10;border:1px solid #ffffff14;color:#d8d2ef;
+      padding:6px 10px;border-radius:10px;font-size:12px;cursor:pointer;font:inherit;
+    }
+    .copy:hover{background:#ffffff18}
+    .detail .val{font-size:16px;line-height:1.8;color:#f0ecff;word-break:break-word}
+    .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .muted{color:#b7b0d3}
+    .pill-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .pill{padding:7px 10px;border-radius:999px;background:#8b7cf61f;border:1px solid #8b7cf640;color:#d9d2ff;font-size:12px;font-weight:700}
+    .pill.teal{background:#5ee6c51a;border-color:#5ee6c540;color:#c9fbef}
+    .pill.gold{background:#f6c76e1a;border-color:#f6c76e40;color:#ffe7b0}
+    /* side */
+    .side .inner{padding:20px}
+    .map{width:100%;border-collapse:separate;border-spacing:0 8px}
+    .map td{padding:10px 8px;text-align:center;background:#100b24;border:1px solid #ffffff10}
+    .map tr td:first-child{border-radius:12px 0 0 12px;color:#f7d58a;font-weight:800;width:44px}
+    .map tr td:last-child{border-radius:0 12px 12px 0}
+    .map .letters{color:#e9e4fb;font-size:15px;letter-spacing:.08em}
+    .map .nums{color:#8fe6cf;font-weight:700;font-size:13px;margin-top:4px;display:block}
+    .note{margin-top:14px;padding:14px;border-radius:14px;background:#5ee6c50f;border:1px solid #5ee6c52a;color:#cfeee6;font-size:13px;line-height:1.7}
+    .footer{margin-top:26px;color:#8f88aa;font-size:12px;text-align:center;line-height:1.7}
+    .hidden{display:none !important}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="32" cy="32" r="22" stroke="white" stroke-opacity=".9" stroke-width="2.5"/>
+            <path d="M32 14 L38 24 L32 22 L26 24 Z" fill="white" fill-opacity=".95"/>
+            <text x="32" y="39" text-anchor="middle" font-family="Manrope,Arial" font-size="20" font-weight="800" fill="white">369</text>
+          </svg>
+        </div>
+        <div>
+          <h1>Calc<span>369</span></h1>
+          <p>Калькулятор числового кода</p>
+        </div>
+      </div>
+      <div class="badge">Быстро • Наглядно • На устройстве</div>
+    </div>
+    <div class="hero">
+      <h2>Считайте числовой код <span class="grad">быстро и понятно</span></h2>
+      <p>Введите имя, слово, фразу или последовательность цифр. Calc369 переведёт символы в числа по выбранному алфавиту, покажет сумму и итоговую цифру.</p>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="inner">
+          <div class="section-title"><span class="dot"></span><h3>Расчёт</h3></div>
+
+          <label class="label" for="inputText">Текст или число</label>
+          <div class="input-wrap">
+            <textarea id="inputText" placeholder="Например: Анна Мария или 27 11 1990"></textarea>
+          </div>
+
+          <div class="controls">
+            <div class="field">
+              <label class="label" for="alphabet">Алфавит</label>
+              <select id="alphabet">
+                <option value="ru" selected>Русский</option>
+                <option value="en">Английский</option>
+              </select>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" id="calcBtn" type="button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                Рассчитать
+              </button>
+              <button class="btn btn-ghost" id="clearBtn" type="button">Очистить</button>
+            </div>
+          </div>
+          <div class="hint">Поддерживаются буквы выбранного алфавита и цифры. Пробелы сохраняются для наглядности группировки.</div>
+
+          <div class="result" id="result">
+            <div class="result-hero">
+              <div class="big-digit">
+                <div class="num" id="resDigit">0</div>
+                <div class="cap">Цифра</div>
+              </div>
+              <div class="result-main">
+                <div class="kicker">Результат</div>
+                <div class="total-line">
+                  <span class="total" id="resSum">0</span>
+                  <span class="arrow" id="resArrow">→</span>
+                  <span class="reduced" id="resReduced">0</span>
+                </div>
+                <div class="sub" id="resSub">Сумма всех числовых значений и итоговое сокращение до одной цифры.</div>
+                <div class="pill-row" id="pillRow"></div>
+              </div>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <div class="k">Символов учтено</div>
+                <div class="v" id="statCount">0</div>
+              </div>
+              <div class="stat">
+                <div class="k">Слов / групп</div>
+                <div class="v" id="statGroups">0</div>
+              </div>
+              <div class="stat">
+                <div class="k">Режим</div>
+                <div class="v small" id="statMode">—</div>
+              </div>
+            </div>
+
+            <div class="detail">
+              <div class="detail-head">
+                <div class="t">Оцифровка</div>
+                <button class="copy" data-copy="resDigitized" type="button">Копировать</button>
+              </div>
+              <div class="val mono" id="resDigitized">—</div>
+            </div>
+
+            <div class="detail">
+              <div class="detail-head">
+                <div class="t" id="calcLabel">Расчёт</div>
+                <button class="copy" data-copy="resWordCalc" type="button">Копировать</button>
+              </div>
+              <div class="val mono" id="resWordCalc">—</div>
+            </div>
+
+            <div class="detail" id="lettersBlock">
+              <div class="detail-head">
+                <div class="t">Гласные / согласные</div>
+                <button class="copy" data-copy="resLetters" type="button">Копировать</button>
+              </div>
+              <div class="val" id="resLetters">
+                <div><span class="muted">Гласные:</span> <span id="resVowels">—</span></div>
+                <div style="margin-top:6px"><span class="muted">Согласные:</span> <span id="resConsonants">—</span></div>
+              </div>
+            </div>
+
+            <div class="detail hidden" id="mantraBlock">
+              <div class="detail-head">
+                <div class="t">Звуковой ряд</div>
+                <button class="copy" data-copy="resMantra" type="button">Копировать</button>
+              </div>
+              <div class="val" id="resMantra">—</div>
+              <div class="pill-row" style="margin-top:12px">
+                <span class="pill teal">Сумма мантры: <span id="resMantraSum">—</span></span>
+                <span class="pill gold">Цифра мантры: <span id="resMantraReduced">—</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card side">
+        <div class="inner">
+          <div class="section-title"><span class="dot" style="background:var(--accent3);box-shadow:0 0 0 4px #f6c76e22"></span><h3>Соответствие</h3></div>
+          <table class="map" id="mapTable" aria-label="Таблица соответствия букв и цифр">
+            <tbody id="mapBody"></tbody>
+          </table>
+          <div class="note">
+            <strong>Как считается:</strong> каждая буква заменяется числом из таблицы, цифры учитываются как есть. Общая сумма последовательно сокращается до одной цифры (цифровой корень).
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Calc369 • Локальный расчёт на вашем устройстве • Без передачи данных
+    </div>
+  </div>
+  <script>
+    const ALPHABETS = {
+      ru: {
+        name: 'Русский',
+        vowels: ['а','е','ё','и','о','у','ы','э','ю','я'],
+        mapping: {
+          'а':1,'б':2,'в':3,'г':4,'д':5,'е':6,'ё':7,'ж':8,'з':9,
+          'и':1,'й':2,'к':3,'л':4,'м':5,'н':6,'о':7,'п':8,'р':9,
+          'с':1,'т':2,'у':3,'ф':4,'х':5,'ц':6,'ч':7,'ш':8,'щ':9,
+          'ъ':1,'ы':2,'ь':3,'э':4,'ю':5,'я':6
+        },
+        rows: [
+          ['а','б','в','г','д','е','ё','ж','з'],
+          ['и','й','к','л','м','н','о','п','р'],
+          ['с','т','у','ф','х','ц','ч','ш','щ'],
+          ['ъ','ы','ь','э','ю','я', '', '', '']
+        ]
+      },
+      en: {
+        name: 'Английский',
+        vowels: ['a','e','i','o','u','y'],
+        mapping: {
+          a:1,b:2,c:3,d:4,e:5,f:6,g:7,h:8,i:9,
+          j:1,k:2,l:3,m:4,n:5,o:6,p:7,q:8,r:9,
+          s:1,t:2,u:3,v:4,w:5,x:6,y:7,z:8
+        },
+        rows: [
+          ['a','b','c','d','e','f','g','h','i'],
+          ['j','k','l','m','n','o','p','q','r'],
+          ['s','t','u','v','w','x','y','z','']
+        ]
+      }
+    };
+
+    // Russian letter -> sound name (for numeric mantra) from the source app
+    const SOUND_MAP = {
+      '1':'Аисъ','2':'Бйты','3':'Вкуь','4':'Глфэ','5':'Дмхю','6':'Енця','7':'Ёоч','8':'Жпш','9':'Зрщ','0':'О'
+    };
+
+    function reduceNumber(n) {
+      let v = Math.abs(Number(n) || 0);
+      while (v > 9) {
+        v = String(v).split('').reduce((a,b) => a + parseInt(b,10), 0);
+      }
+      return v;
+    }
+
+    function sumDigits(str) {
+      let s = 0;
+      for (const ch of str) {
+        if (/\d/.test(ch)) s += parseInt(ch, 10);
+      }
+      return s;
+    }
+
+    function calculate(input, alphabet) {
+      const raw = (input || '').normalize('NFC');
+      const lower = raw.toLowerCase();
+      if (!raw.trim()) return null;
+
+      let digitized = '';
+      let vowels = '';
+      let consonants = '';
+      let sum = 0;
+      let hasLetters = false;
+
+      for (const ch of lower) {
+        if (Object.prototype.hasOwnProperty.call(alphabet.mapping, ch)) {
+          const val = alphabet.mapping[ch];
+          digitized += String(val);
+          sum += val;
+          hasLetters = true;
+          if (alphabet.vowels.includes(ch)) vowels += ch;
+          else consonants += ch;
+        } else if (/\d/.test(ch)) {
+          digitized += ch;
+          sum += parseInt(ch, 10);
+        } else if (/\s/.test(ch)) {
+          // keep a space as separator if there was content
+          if (digitized.length > 0 && !digitized.endsWith(' ')) digitized += ' ';
+        } else {
+          // ignore other punctuation/symbols
+        }
+      }
+
+      digitized = digitized.trim().replace(/\s+/g, ' ');
+      if (!digitized) return null;
+
+      const reducedSum = reduceNumber(sum);
+
+      // Word/group breakdown
+      let wordDigitization = '';
+      let calculationLabel = '';
+      if (hasLetters) {
+        calculationLabel = 'Оцифровка по словам';
+        wordDigitization = digitized.split(' ').map(group => {
+          const s = sumDigits(group);
+          return group ? String(reduceNumber(s)) : '';
+        }).filter(Boolean).join(' ');
+      } else {
+        calculationLabel = 'Сумма кодов';
+        const digitsOnly = digitized.replace(/[^\d]/g, '');
+        const chunks = digitsOnly.match(/.{1,9}/g) || [];
+        wordDigitization = chunks.map(chunk => String(reduceNumber(sumDigits(chunk)))).join(' ');
+      }
+
+      // Mantra (sound row) for numeric-only input
+      let mantra = '';
+      let mantraSum = null;
+      let mantraReduced = null;
+      if (!hasLetters) {
+        const digitsOnly = lower.replace(/[^\d]/g, '');
+        if (digitsOnly.length > 0) {
+          mantra = digitsOnly.split('').map(d => SOUND_MAP[d] || '').filter(Boolean).join(' ');
+          if (mantra) {
+            let mSum = 0;
+            const mLower = mantra.normalize('NFC').toLowerCase();
+            for (const ch of mLower) {
+              if (ALPHABETS.ru.mapping[ch]) mSum += ALPHABETS.ru.mapping[ch];
+            }
+            if (mSum > 0) {
+              mantraSum = mSum;
+              mantraReduced = reduceNumber(mSum);
+            }
+          }
+        }
+      }
+
+      const groups = digitized ? digitized.split(' ').filter(Boolean).length : 0;
+      const counted = (digitized.match(/\d/g) || []).length;
+
+      return {
+        input: raw,
+        digitized,
+        vowels,
+        consonants,
+        sum,
+        reducedSum,
+        wordDigitization,
+        calculationLabel,
+        mantra,
+        mantraSum,
+        mantraReduced,
+        groups,
+        counted,
+        hasLetters
+      };
+    }
+    function renderMap(alphabet) {
+      const body = document.getElementById('mapBody');
+      body.innerHTML = '';
+      alphabet.rows.forEach((row, idx) => {
+        const tr1 = document.createElement('tr');
+        row.forEach((letter, i) => {
+          const td = document.createElement('td');
+          if (letter) {
+            td.innerHTML = '<div class="letters">' + escapeHtml(letter) + '</div><span class="nums">' + ((i % 9) + 1) + '</span>';
+          } else {
+            td.innerHTML = '<div class="letters" style="opacity:.25">·</div><span class="nums" style="opacity:.25"> </span>';
+          }
+          tr1.appendChild(td);
+        });
+        body.appendChild(tr1);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function showResult(res, alphabet) {
+      const result = document.getElementById('result');
+      if (!res) { result.classList.remove('show'); return; }
+
+      document.getElementById('resDigit').textContent = res.reducedSum;
+      document.getElementById('resSum').textContent = res.sum;
+      document.getElementById('resReduced').textContent = res.reducedSum;
+      document.getElementById('resArrow').style.display = (String(res.sum) === String(res.reducedSum)) ? 'none' : 'inline';
+      document.getElementById('resDigitized').textContent = res.digitized || '—';
+      document.getElementById('resWordCalc').textContent = res.wordDigitization || '—';
+      document.getElementById('calcLabel').textContent = res.calculationLabel || 'Расчёт';
+      document.getElementById('statCount').textContent = res.counted;
+      document.getElementById('statGroups').textContent = res.groups;
+      document.getElementById('statMode').textContent = res.hasLetters ? ('Текст (' + alphabet.name + ')') : 'Числовая последовательность';
+
+      const vowels = res.vowels ? res.vowels.split('').join(' ') : '—';
+      const cons = res.consonants ? res.consonants.split('').join(' ') : '—';
+      document.getElementById('resVowels').textContent = vowels;
+      document.getElementById('resConsonants').textContent = cons;
+      document.getElementById('lettersBlock').classList.toggle('hidden', !res.hasLetters);
+
+      const mantraBlock = document.getElementById('mantraBlock');
+      if (res.mantra) {
+        mantraBlock.classList.remove('hidden');
+        document.getElementById('resMantra').textContent = res.mantra;
+        document.getElementById('resMantraSum').textContent = res.mantraSum ?? '—';
+        document.getElementById('resMantraReduced').textContent = res.mantraReduced ?? '—';
+      } else {
+        mantraBlock.classList.add('hidden');
+      }
+
+      const pillRow = document.getElementById('pillRow');
+      pillRow.innerHTML = '';
+      const pills = [
+        {text: 'Сумма: ' + res.sum, cls: ''},
+        {text: 'Цифра: ' + res.reducedSum, cls: 'gold'}
+      ];
+      if (res.hasLetters) pills.push({text: 'Гласных: ' + (res.vowels.length || 0), cls: 'teal'});
+      if (res.hasLetters) pills.push({text: 'Согласных: ' + (res.consonants.length || 0), cls: 'teal'});
+      pills.forEach(p => {
+        const s = document.createElement('span');
+        s.className = 'pill ' + (p.cls||'');
+        s.textContent = p.text;
+        pillRow.appendChild(s);
+      });
+
+      result.classList.add('show');
+    }
+
+    function getAlphabet() {
+      return ALPHABETS[document.getElementById('alphabet').value] || ALPHABETS.ru;
+    }
+
+    function runCalc() {
+      const input = document.getElementById('inputText').value;
+      const alphabet = getAlphabet();
+      const res = calculate(input, alphabet);
+      if (!res) {
+        document.getElementById('result').classList.remove('show');
+        return;
+      }
+      showResult(res, alphabet);
+      // smooth scroll on mobile
+      if (window.innerWidth < 700) {
+        document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    }
+
+    document.getElementById('calcBtn').addEventListener('click', runCalc);
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      document.getElementById('inputText').value = '';
+      document.getElementById('result').classList.remove('show');
+      document.getElementById('inputText').focus();
+    });
+    document.getElementById('inputText').addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') runCalc();
+    });
+    document.getElementById('alphabet').addEventListener('change', () => {
+      renderMap(getAlphabet());
+      if (document.getElementById('inputText').value.trim()) runCalc();
+    });
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target.closest('[data-copy]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-copy');
+      let text = '';
+      if (id === 'resLetters') {
+        text = 'Гласные: ' + document.getElementById('resVowels').textContent + '\nСогласные: ' + document.getElementById('resConsonants').textContent;
+      } else {
+        const el = document.getElementById(id);
+        text = el ? el.textContent : '';
+      }
+      try {
+        await navigator.clipboard.writeText(text.trim());
+        const old = btn.textContent;
+        btn.textContent = 'Скопировано';
+        setTimeout(() => btn.textContent = old, 1200);
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); btn.textContent = 'Скопировано'; setTimeout(()=>btn.textContent='Копировать',1200);} catch(e) {}
+        ta.remove();
+      }
+    });
+
+    // init
+    renderMap(getAlphabet());
+    // demo
+    document.getElementById('inputText').value = '369';
+    runCalc();
+  </script>
+</body>
+</html>
